@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Una sorpresa para Jessica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: 'Quicksand', sans-serif;
+    background: #0a0a1f;
+    color: #fff;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  #app { position: fixed; inset: 0; overflow: hidden; }
+
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 1.2s ease;
+    z-index: 1;
+  }
+  .screen.active { opacity: 1; pointer-events: auto; }
+
+  /* ---------- SCREEN 1: WELCOME ---------- */
+  #screen1 {
+    background: radial-gradient(ellipse at center, #1a1a3e 0%, #0a0a1f 70%, #050510 100%);
+  }
+  .stars, .stars2, .stars3 {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    background: #fff; border-radius: 50%;
+    animation: twinkle linear infinite;
+    box-shadow: 0 0 6px rgba(255,255,255,0.8);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  .welcome-content {
+    position: relative; z-index: 2;
+    animation: fadeUp 1.8s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .welcome-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700; font-style: italic;
+    font-size: clamp(2rem, 7vw, 3.6rem);
+    line-height: 1.2;
+    background: linear-gradient(135deg, #fff 0%, #ffe9a8 50%, #fff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+    text-shadow: 0 0 40px rgba(255, 220, 150, 0.3);
+  }
+  .welcome-content .sparkle {
+    display: inline-block;
+    animation: sparkle 2s ease infinite;
+    -webkit-text-fill-color: #ffe9a8;
+  }
+  @keyframes sparkle {
+    0%, 100% { transform: scale(1) rotate(0); }
+    50% { transform: scale(1.2) rotate(10deg); }
+  }
+  .welcome-content p {
+    font-size: clamp(1rem, 3.5vw, 1.25rem);
+    font-weight: 400;
+    color: rgba(255,255,255,0.75);
+    margin-bottom: 48px;
+    letter-spacing: 0.5px;
+  }
+  .btn {
+    display: inline-block;
+    padding: 16px 44px;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.05rem; font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #1a1a3e;
+    background: linear-gradient(135deg, #fff8e1 0%, #ffd89b 100%);
+    border: none; border-radius: 100px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(255, 216, 155, 0.35), 0 0 60px rgba(255,216,155,0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: pulse 2.5s ease infinite;
+  }
+  .btn:hover, .btn:active {
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 15px 40px rgba(255, 216, 155, 0.5);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 10px 30px rgba(255, 216, 155, 0.35), 0 0 60px rgba(255,216,155,0.2); }
+    50% { box-shadow: 0 10px 30px rgba(255, 216, 155, 0.6), 0 0 90px rgba(255,216,155,0.4); }
+  }
+
+  /* ---------- SCREEN 2: BALLOONS ---------- */
+  #screen2 {
+    background: linear-gradient(180deg, #1a1a3e 0%, #2a1f45 100%);
+  }
+  .instruction {
+    position: absolute; top: 6%; left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 4vw, 1.5rem);
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    width: 90%;
+    z-index: 3;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+  }
+  .counter {
+    position: absolute; top: calc(6% + 60px); left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.6);
+    letter-spacing: 2px;
+    z-index: 3;
+  }
+  .balloon {
+    position: absolute;
+    width: 70px; height: 88px;
+    cursor: pointer;
+    transition: opacity 0.3s;
+  }
+  .balloon-body {
+    width: 100%; height: 100%;
+    border-radius: 50% 50% 50% 50% / 55% 55% 45% 45%;
+    position: relative;
+    box-shadow: inset -8px -12px 20px rgba(0,0,0,0.2), inset 8px 12px 20px rgba(255,255,255,0.25);
+  }
+  .balloon-body::before {
+    content: '';
+    position: absolute;
+    top: 15%; left: 25%;
+    width: 20%; height: 25%;
+    background: rgba(255,255,255,0.4);
+    border-radius: 50%;
+    filter: blur(3px);
+  }
+  .balloon-body::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 8px solid var(--balloon-color);
+  }
+  .balloon-string {
+    position: absolute;
+    top: 100%; left: 50%;
+    width: 1px; height: 60px;
+    background: rgba(255,255,255,0.4);
+    transform: translateX(-50%);
+  }
+  .balloon.floating {
+    animation: float var(--float-dur, 4s) ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translate(var(--tx, 0), 0) rotate(-2deg); }
+    50% { transform: translate(calc(var(--tx, 0) + 15px), -20px) rotate(2deg); }
+  }
+  .balloon.popping {
+    animation: pop 0.35s ease forwards;
+    pointer-events: none;
+  }
+  @keyframes pop {
+    0% { transform: scale(1); opacity: 1; }
+    40% { transform: scale(1.3); opacity: 0.8; }
+    100% { transform: scale(0); opacity: 0; }
+  }
+
+  .particle {
+    position: absolute;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: particle-fly 0.8s ease-out forwards;
+  }
+  @keyframes particle-fly {
+    to {
+      transform: translate(var(--px), var(--py)) scale(0);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- SCREEN 3: REVEAL ---------- */
+  #screen3 {
+    background: radial-gradient(ellipse at center, #ffc0cb 0%, #ff9fb5 50%, #ff85a2 100%);
+    transition: opacity 1.5s ease;
+  }
+  #screen3.active { animation: bgShift 3s ease forwards; }
+  @keyframes bgShift {
+    from { background: radial-gradient(ellipse at center, #2a1f45 0%, #1a1a3e 100%); }
+    to { background: radial-gradient(ellipse at center, #ffd1dc 0%, #ffb3c6 50%, #ff9ebb 100%); }
+  }
+
+  .reveal-content {
+    position: relative; z-index: 10;
+    opacity: 0;
+    animation: revealIn 2s cubic-bezier(0.34, 1.56, 0.64, 1) 0.8s forwards;
+  }
+  @keyframes revealIn {
+    0% { opacity: 0; transform: scale(0.3) rotate(-5deg); }
+    60% { transform: scale(1.1) rotate(2deg); }
+    100% { opacity: 1; transform: scale(1) rotate(0); }
+  }
+  .reveal-content h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 10vw, 5.5rem);
+    line-height: 1.1;
+    color: #fff;
+    text-shadow: 0 4px 20px rgba(214, 51, 108, 0.4), 0 0 60px rgba(255,255,255,0.5);
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .reveal-content h1 .emoji {
+    display: inline-block;
+    animation: bounce 1.5s ease infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0) rotate(0); }
+    50% { transform: translateY(-10px) rotate(-5deg); }
+  }
+  .reveal-content p {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 4vw, 1.6rem);
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(214, 51, 108, 0.5);
+    max-width: 500px;
+    line-height: 1.5;
+  }
+
+  .confetti, .falling-icons {
+    position: absolute; inset: 0;
+    pointer-events: none; overflow: hidden;
+    z-index: 5;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 10px; height: 14px;
+    top: -20px;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    to {
+      transform: translateY(110vh) rotate(720deg);
+    }
+  }
+  .falling-icon {
+    position: absolute;
+    top: -40px;
+    font-size: 24px;
+    animation: icon-fall linear infinite;
+    opacity: 0.9;
+  }
+  @keyframes icon-fall {
+    0% { transform: translateY(0) rotate(0); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.9; }
+    100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .burst {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 10px; height: 10px;
+    transform: translate(-50%, -50%);
+    z-index: 4;
+  }
+  .burst span {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    animation: burst-out 1.4s ease-out forwards;
+  }
+  @keyframes burst-out {
+    0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(0); opacity: 0; }
+  }
+
+  @media (max-height: 640px) {
+    .instruction { top: 3%; font-size: 1rem; }
+    .counter { top: 45px; }
+    .balloon { width: 56px; height: 70px; }
+    .balloon-string { height: 40px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- SCREEN 1 -->
+  <section id="screen1" class="screen active">
+    <div class="stars" id="stars"></div>
+    <div class="welcome-content">
+      <h1>Jessica, tenemos una sorpresa para ti <span class="sparkle">💫</span></h1>
+      <p>¿Preparada para descubrir algo especial?</p>
+      <button class="btn" id="startBtn">Estoy lista</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2 -->
+  <section id="screen2" class="screen">
+    <div class="instruction">Explota todos los globos<br>para descubrir la sorpresa</div>
+    <div class="counter" id="counter"></div>
+    <div id="balloonContainer" style="position:absolute;inset:0;"></div>
+  </section>
+
+  <!-- SCREEN 3 -->
+  <section id="screen3" class="screen">
+    <div class="confetti" id="confetti"></div>
+    <div class="falling-icons" id="fallingIcons"></div>
+    <div class="reveal-content">
+      <h1>¡ES UNA NIÑA! <span class="emoji">👧🎀</span></h1>
+      <p>Nuestra pequeña princesa viene en camino</p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  // ---------- STARS ----------
+  const starsEl = document.getElementById('stars');
+  const starCount = 80;
+  for (let i = 0; i < starCount; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 100 + '%';
+    s.style.animationDuration = (Math.random() * 3 + 2) + 's';
+    s.style.animationDelay = Math.random() * 3 + 's';
+    starsEl.appendChild(s);
+  }
+
+  // ---------- SCREEN NAVIGATION ----------
+  const screens = {
+    1: document.getElementById('screen1'),
+    2: document.getElementById('screen2'),
+    3: document.getElementById('screen3')
+  };
+  function goTo(n) {
+    Object.values(screens).forEach(s => s.classList.remove('active'));
+    screens[n].classList.add('active');
+  }
+
+  document.getElementById('startBtn').addEventListener('click', () => {
+    goTo(2);
+    spawnBalloons();
+  });
+
+  // ---------- BALLOONS ----------
+  const NEUTRAL_COLORS = [
+    { body: 'linear-gradient(135deg, #f4e4a6 0%, #d4af37 100%)', shadow: '#d4af37' }, // gold
+    { body: 'linear-gradient(135deg, #ffffff 0%, #e8e8e8 100%)', shadow: '#c8c8c8' }, // white
+    { body: 'linear-gradient(135deg, #c8e6a8 0%, #8fbc6b 100%)', shadow: '#8fbc6b' }, // green
+    { body: 'linear-gradient(135deg, #fff4a3 0%, #e8d065 100%)', shadow: '#e8d065' }, // yellow
+    { body: 'linear-gradient(135deg, #f5e6c8 0%, #c9a876 100%)', shadow: '#c9a876' }, // cream gold
+  ];
+  const PINK_COLORS = [
+    { body: 'linear-gradient(135deg, #ffd1dc 0%, #ff9fb5 100%)', shadow: '#ff9fb5' },
+    { body: 'linear-gradient(135deg, #ffe0ec 0%, #ffb3c6 100%)', shadow: '#ffb3c6' },
+    { body: 'linear-gradient(135deg, #ffc0cb 0%, #ff85a2 100%)', shadow: '#ff85a2' },
+  ];
+
+  const TOTAL_BALLOONS = 13;
+  let balloonsLeft = TOTAL_BALLOONS;
+  const counterEl = document.getElementById('counter');
+  const container = document.getElementById('balloonContainer');
+
+  function updateCounter() {
+    counterEl.textContent = balloonsLeft + ' globos restantes';
+  }
+
+  function spawnBalloons() {
+    container.innerHTML = '';
+    balloonsLeft = TOTAL_BALLOONS;
+    updateCounter();
+
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const topMargin = Math.min(140, H * 0.22);
+    const bottomMargin = 100;
+    const usableH = H - topMargin - bottomMargin;
+
+    // grid placement for no overlap
+    const cols = W < 480 ? 3 : 4;
+    const rows = Math.ceil(TOTAL_BALLOONS / cols);
+    const cellW = W / cols;
+    const cellH = usableH / rows;
+
+    const positions = [];
+    for (let i = 0; i < TOTAL_BALLOONS; i++) {
+      const r = Math.floor(i / cols);
+      const c = i % cols;
+      const jitterX = (Math.random() - 0.5) * (cellW * 0.3);
+      const jitterY = (Math.random() - 0.5) * (cellH * 0.3);
+      positions.push({
+        x: cellW * c + cellW / 2 + jitterX - 35,
+        y: topMargin + cellH * r + cellH / 2 + jitterY - 44
+      });
+    }
+    // shuffle positions a bit
+    positions.sort(() => Math.random() - 0.5);
+
+    for (let i = 0; i < TOTAL_BALLOONS; i++) {
+      createBalloon(positions[i].x, positions[i].y, i);
+    }
+  }
+
+  function createBalloon(x, y, idx) {
+    const b = document.createElement('div');
+    b.className = 'balloon floating';
+    const color = NEUTRAL_COLORS[Math.floor(Math.random() * NEUTRAL_COLORS.length)];
+    b.dataset.idx = idx;
+    b.style.left = x + 'px';
+    b.style.top = y + 'px';
+    b.style.setProperty('--tx', (Math.random() * 20 - 10) + 'px');
+    b.style.setProperty('--float-dur', (3 + Math.random() * 2) + 's');
+    b.style.animationDelay = (Math.random() * -3) + 's';
+
+    const body = document.createElement('div');
+    body.className = 'balloon-body';
+    body.style.background = color.body;
+    body.style.setProperty('--balloon-color', color.shadow);
+
+    const string = document.createElement('div');
+    string.className = 'balloon-string';
+
+    b.appendChild(body);
+    b.appendChild(string);
+
+    const onPop = (e) => {
+      e.preventDefault();
+      if (b.classList.contains('popping')) return;
+      popBalloon(b, color.shadow);
+    };
+    b.addEventListener('click', onPop);
+    b.addEventListener('touchstart', onPop, { passive: false });
+
+    container.appendChild(b);
+  }
+
+  function popBalloon(b, color) {
+    b.classList.add('popping');
+    // particles
+    const rect = b.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.background = color;
+      const angle = (Math.PI * 2 * i) / 12;
+      const dist = 40 + Math.random() * 40;
+      p.style.setProperty('--px', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--py', Math.sin(angle) * dist + 'px');
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 800);
+    }
+
+    setTimeout(() => b.remove(), 400);
+    balloonsLeft--;
+    updateCounter();
+
+    // when 3 remain, turn remaining balloons pink
+    if (balloonsLeft === 3) {
+      const remaining = container.querySelectorAll('.balloon:not(.popping)');
+      remaining.forEach((el, i) => {
+        const pc = PINK_COLORS[i % PINK_COLORS.length];
+        const bodyEl = el.querySelector('.balloon-body');
+        bodyEl.style.transition = 'background 1.2s ease';
+        bodyEl.style.background = pc.body;
+        bodyEl.style.setProperty('--balloon-color', pc.shadow);
+      });
+    }
+
+    if (balloonsLeft <= 0) {
+      setTimeout(triggerReveal, 300);
+    }
+  }
+
+  // ---------- REVEAL ----------
+  function triggerReveal() {
+    goTo(3);
+    spawnConfetti();
+    spawnFallingIcons();
+    spawnBurst();
+  }
+
+  function spawnConfetti() {
+    const confettiEl = document.getElementById('confetti');
+    confettiEl.innerHTML = '';
+    const colors = ['#ff9fb5', '#ffc0cb', '#ffd1dc', '#d4af37', '#f4e4a6', '#ff85a2', '#ffffff'];
+    const count = 150;
+    for (let i = 0; i < count; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.width = (6 + Math.random() * 8) + 'px';
+      c.style.height = (8 + Math.random() * 10) + 'px';
+      c.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+      c.style.animationDelay = Math.random() * 2 + 's';
+      c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      if (Math.random() > 0.5) c.style.borderRadius = '50%';
+      confettiEl.appendChild(c);
+    }
+    // keep adding waves
+    setInterval(() => {
+      for (let i = 0; i < 30; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.left = Math.random() * 100 + '%';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        c.style.width = (6 + Math.random() * 8) + 'px';
+        c.style.height = (8 + Math.random() * 10) + 'px';
+        c.style.animationDuration = (2.5 + Math.random() * 2.5) + 's';
+        if (Math.random() > 0.5) c.style.borderRadius = '50%';
+        confettiEl.appendChild(c);
+        setTimeout(() => c.remove(), 5500);
+      }
+    }, 1800);
+  }
+
+  function spawnFallingIcons() {
+    const el = document.getElementById('fallingIcons');
+    el.innerHTML = '';
+    const icons = ['💖', '🌸', '✨', '💕', '⭐', '🎀', '💗'];
+    function addIcon() {
+      const i = document.createElement('div');
+      i.className = 'falling-icon';
+      i.textContent = icons[Math.floor(Math.random() * icons.length)];
+      i.style.left = Math.random() * 100 + '%';
+      i.style.fontSize = (18 + Math.random() * 22) + 'px';
+      const dur = 4 + Math.random() * 4;
+      i.style.animationDuration = dur + 's';
+      el.appendChild(i);
+      setTimeout(() => i.remove(), dur * 1000);
+    }
+    for (let k = 0; k < 25; k++) {
+      setTimeout(addIcon, k * 150);
+    }
+    setInterval(addIcon, 300);
+  }
+
+  function spawnBurst() {
+    const burst = document.createElement('div');
+    burst.className = 'burst';
+    const colors = ['#ff9fb5', '#ffc0cb', '#d4af37', '#f4e4a6', '#ffffff'];
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('span');
+      s.style.background = colors[i % colors.length];
+      const angle = (Math.PI * 2 * i) / 30;
+      const dist = 200 + Math.random() * 150;
+      s.style.setProperty('--bx', Math.cos(angle) * dist + 'px');
+      s.style.setProperty('--by', Math.sin(angle) * dist + 'px');
+      s.style.animationDelay = (Math.random() * 0.2) + 's';
+      burst.appendChild(s);
+    }
+    screens[3].appendChild(burst);
+    setTimeout(() => burst.remove(), 2000);
+  }
+
+  // handle resize: keep balloons inside
+  window.addEventListener('resize', () => {
+    if (screens[2].classList.contains('active') && balloonsLeft > 0 && balloonsLeft === TOTAL_BALLOONS) {
+      spawnBalloons();
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
